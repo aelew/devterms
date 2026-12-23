@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { ImageResponse } from 'next/og';
 import { NextResponse, type NextRequest } from 'next/server';
@@ -11,8 +13,6 @@ import { definitions } from '@/server/db/schema';
 interface OpenGraphDefinitionProps {
   params: Promise<{ slug: string }>;
 }
-
-export const runtime = 'edge';
 
 const key = crypto.subtle.importKey(
   'raw',
@@ -73,22 +73,13 @@ export async function GET(req: NextRequest, props: OpenGraphDefinitionProps) {
     );
   }
 
-  // load resources
-  const mediumFontData = await fetch(
-    new URL('./assets/geist-medium.otf', import.meta.url)
-  ).then((res) => res.arrayBuffer());
-
-  const semiBoldFontData = await fetch(
-    new URL('./assets/geist-semibold.otf', import.meta.url)
-  ).then((res) => res.arrayBuffer());
-
-  const logoImage = await fetch(
-    new URL('../../../../../public/logo.png', import.meta.url)
-  ).then((res) => res.arrayBuffer());
-
-  const backgroundImage = await fetch(
-    new URL('./assets/background.jpg', import.meta.url)
-  ).then((res) => res.arrayBuffer());
+  const assets = join(process.cwd(), 'src/app/api/og/[slug]/assets');
+  const [mediumFontData, semiBoldFontData, logo, background] = await Promise.all([
+    readFile(join(assets, 'geist-medium.otf')),
+    readFile(join(assets, 'geist-semibold.otf')),
+    readFile(join(process.cwd(), 'public/logo.png'), 'base64'),
+    readFile(join(assets, 'background.jpg'), 'base64')
+  ]);
 
   return new ImageResponse(
     (
@@ -97,18 +88,16 @@ export async function GET(req: NextRequest, props: OpenGraphDefinitionProps) {
         style={{ fontFamily: 'Geist Sans' }}
       >
         <img
-          // @ts-ignore-error ArrayBuffers accepted
-          src={backgroundImage}
+          src={`data:image/jpeg;base64,${background}`}
           tw="absolute"
-          height="630"
-          width="1200"
+          height={630}
+          width={1200}
           alt=""
         />
         <img
-          // @ts-ignore-error ArrayBuffers accepted
-          src={logoImage}
-          height="128"
-          width="128"
+          src={`data:image/png;base64,${logo}`}
+          height={128}
+          width={128}
           tw="mb-4"
           alt=""
         />
