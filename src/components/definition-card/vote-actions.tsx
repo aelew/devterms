@@ -2,7 +2,7 @@
 
 import NumberFlow from '@number-flow/react';
 import pDebounce from 'p-debounce';
-import { useEffect, useOptimistic, useState } from 'react';
+import { useOptimistic, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '../ui/button';
@@ -16,6 +16,34 @@ interface VoteActionsProps {
   definitionId: string;
   upvotes: number;
   downvotes: number;
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener('storage', onChange);
+  window.addEventListener('votesChanged', onChange);
+  return () => {
+    window.removeEventListener('storage', onChange);
+    window.removeEventListener('votesChanged', onChange);
+  };
+}
+
+function useVote(key: 'upvotes' | 'downvotes', id: string) {
+  const read = () => JSON.parse(localStorage.getItem(key) ?? '[]') as string[];
+  const voted = useSyncExternalStore(
+    subscribe,
+    () => read().includes(id),
+    () => false
+  );
+
+  function save(active: boolean) {
+    const ids = new Set(read());
+    if (active) ids.add(id);
+    else ids.delete(id);
+    localStorage.setItem(key, JSON.stringify([...ids]));
+    window.dispatchEvent(new Event('votesChanged'));
+  }
+
+  return [voted, () => save(true), () => save(false)] as const;
 }
 
 export function VoteActions({
@@ -32,59 +60,11 @@ export function VoteActions({
     (count, action: VoteAction) => count + (action === 'increment' ? 1 : -1)
   );
 
-  const [isUpvoted, setUpvoted] = useState(false);
-  const [isDownvoted, setDownvoted] = useState(false);
-
-  const getUpvotes = () => {
-    const upvoteStorage = localStorage.getItem('upvotes');
-    return upvoteStorage ? (JSON.parse(upvoteStorage) as string[]) : [];
-  };
-
-  const getDownvotes = () => {
-    const downvoteStorage = localStorage.getItem('downvotes');
-    return downvoteStorage ? (JSON.parse(downvoteStorage) as string[]) : [];
-  };
-
-  const addUpvote = () => {
-    const upvotes = getUpvotes();
-    localStorage.setItem('upvotes', JSON.stringify([...upvotes, definitionId]));
-    setUpvoted(true);
-  };
-
-  const addDownvote = () => {
-    const downvotes = getDownvotes();
-    localStorage.setItem(
-      'downvotes',
-      JSON.stringify([...downvotes, definitionId])
-    );
-    setDownvoted(true);
-  };
-
-  const removeUpvote = () => {
-    const upvotes = getUpvotes();
-    localStorage.setItem(
-      'upvotes',
-      JSON.stringify(upvotes.filter((id) => id !== definitionId))
-    );
-    setUpvoted(false);
-  };
-
-  const removeDownvote = () => {
-    const downvotes = getDownvotes();
-    localStorage.setItem(
-      'downvotes',
-      JSON.stringify(downvotes.filter((id) => id !== definitionId))
-    );
-    setDownvoted(false);
-  };
-
-  // set initial vote states
-  useEffect(() => {
-    const upvotes = getUpvotes();
-    const downvotes = getDownvotes();
-    setUpvoted(upvotes.includes(definitionId));
-    setDownvoted(downvotes.includes(definitionId));
-  }, [definitionId]);
+  const [isUpvoted, addUpvote, removeUpvote] = useVote('upvotes', definitionId);
+  const [isDownvoted, addDownvote, removeDownvote] = useVote(
+    'downvotes',
+    definitionId
+  );
 
   async function toggleUpvote() {
     // remove downvote if it exists

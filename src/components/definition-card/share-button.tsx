@@ -2,7 +2,13 @@
 
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckIcon, CopyIcon, QrCodeIcon, ShareIcon } from 'lucide-react';
+import {
+  CheckIcon,
+  CopyIcon,
+  XIcon as ErrorIcon,
+  QrCodeIcon,
+  ShareIcon
+} from 'lucide-react';
 import { usePlausible } from 'next-plausible';
 import { QRCodeSVG } from 'qrcode.react';
 import {
@@ -68,6 +74,12 @@ const socialMedia = [
   }
 ] as const;
 
+const copyIcons = {
+  error: motion.create(ErrorIcon),
+  copied: motion.create(CheckIcon),
+  idle: motion.create(CopyIcon)
+};
+
 export function DefinitionShareButton({
   definitionId,
   term
@@ -77,11 +89,7 @@ export function DefinitionShareButton({
   const { status, copy } = useCopyToClipboard();
   const plausible = usePlausible<Events>();
 
-  const CopyShareIcon = match(status)
-    // @ts-ignore
-    .with('error', () => motion.create(XIcon))
-    .with('copied', () => motion.create(CheckIcon))
-    .otherwise(() => motion.create(CopyIcon));
+  const CopyShareIcon = copyIcons[status];
 
   const copyIconColor = match(status)
     .with('copied', () => 'text-green-500')

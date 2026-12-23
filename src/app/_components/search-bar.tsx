@@ -7,13 +7,7 @@ import type { SearchResponse } from 'meilisearch';
 import { usePlausible } from 'next-plausible';
 import { usePathname, useRouter } from 'next/navigation';
 import pDebounce from 'p-debounce';
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent
-} from 'react';
+import { useCallback, useRef, useState, type KeyboardEvent } from 'react';
 
 import {
   CommandGroup,
@@ -43,6 +37,10 @@ type Hit = {
 };
 
 export function SearchBar() {
+  return <SearchInput key={usePathname()} />;
+}
+
+function SearchInput() {
   const [selectedHit, setSelectedHit] = useState<Hit | null>(null);
   const [inputValue, setInputValue] = useState('');
   const [open, setOpen] = useState(false);
@@ -51,7 +49,6 @@ export function SearchBar() {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const plausible = usePlausible<Events>();
-  const pathname = usePathname();
   const router = useRouter();
 
   const handleKeyDown = useCallback(
@@ -135,10 +132,6 @@ export function SearchBar() {
     },
     [router, plausible]
   );
-
-  useEffect(() => {
-    setInputValue('');
-  }, [pathname]);
 
   return (
     <CommandPrimitive onKeyDown={handleKeyDown} filter={() => 1}>
