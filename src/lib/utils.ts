@@ -13,10 +13,13 @@ export function getActionErrorMessage(
   if (result.serverError) {
     return result.serverError;
   }
+
   const validationErrors = Object.values(result.validationErrors ?? []);
+
   if (validationErrors.length) {
     return validationErrors[0]!.toString();
   }
+
   return GENERIC_ERROR;
 }
 

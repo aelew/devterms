@@ -9,6 +9,7 @@ import { slugToTerm, termToSlug } from '@/lib/utils';
 export default function NotFound() {
   const params = useParams();
   const term = slugToTerm(params.term as string);
+
   return (
     <Card>
       <CardHeader>

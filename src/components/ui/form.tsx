@@ -89,6 +89,7 @@ const FormLabel = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
 >((props, ref) => {
   const { formItemId } = useFormField();
+
   return <Label ref={ref} htmlFor={formItemId} {...props} />;
 });
 FormLabel.displayName = 'FormLabel';

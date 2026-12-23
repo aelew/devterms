@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     where: eq(definitions.status, 'approved'),
     columns: { term: true }
   });
+
   return allDefinitions.map((def) => ({
     url: `${env.NEXT_PUBLIC_BASE_URL}/define/${termToSlug(def.term)}`,
     lastModified: new Date(),

@@ -36,6 +36,7 @@ export function ClientAside({ children }: PropsWithChildren) {
   const [collapsibleOpen, setCollapsibleOpen] = useState(false);
   const plausible = usePlausible<Events>();
   const pathname = usePathname();
+
   return (
     <aside className="h-fit space-y-[15px] md:w-1/3">
       <Card>

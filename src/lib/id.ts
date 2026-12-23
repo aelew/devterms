@@ -11,5 +11,6 @@ export function generateId(prefix: string) {
   };
 
   const randomId = generateRandomString(random, ID_ALPHABET, 16);
+
   return `${prefix}_${randomId}`;
 }

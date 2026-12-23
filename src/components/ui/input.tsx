@@ -11,6 +11,7 @@ export interface InputProps
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : 'input';
+
     return (
       <Comp
         type={type}

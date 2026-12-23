@@ -35,6 +35,7 @@ const CardTitle = React.forwardRef<
   React.HTMLAttributes<HTMLHeadingElement> & { asChild?: boolean }
 >(({ className, asChild = false, ...props }, ref) => {
   const Comp = asChild ? Slot : 'h3';
+
   return (
     <Comp
       ref={ref}

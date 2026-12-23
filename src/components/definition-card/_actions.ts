@@ -22,6 +22,7 @@ const getTermFromId = (id: string) =>
 
 const getClientIP = async () => {
   const headersList = await headers();
+
   return (
     headersList.get('cf-connecting-ip') ??
     headersList.get('x-forwarded-for') ??
@@ -32,6 +33,7 @@ const getClientIP = async () => {
 const enforceRateLimit = async () => {
   const ip = await getClientIP();
   const { success } = await ratelimit.limit(`${ip}:votes`);
+
   if (!success) {
     return { message: 'Whoa! Slow down a little, will ya?' };
   }
@@ -61,6 +63,7 @@ export async function updateUpvoteCount(
     );
 
   const termResult = await getTermFromId(definitionId);
+
   if (!termResult) {
     return { message: 'Term not found' };
   }
@@ -72,6 +75,7 @@ export async function updateUpvoteCount(
     where: eq(wotds.definitionId, definitionId),
     columns: { id: true }
   });
+
   if (wotdEntry) {
     updateTag('home_feed');
   }
@@ -95,6 +99,7 @@ export async function updateDownvoteCount(
       )
     );
   const termResult = await getTermFromId(definitionId);
+
   if (!termResult) {
     return { message: 'Term not found' };
   }
@@ -106,6 +111,7 @@ export async function updateDownvoteCount(
     where: eq(wotds.definitionId, definitionId),
     columns: { id: true }
   });
+
   if (wotdEntry) {
     updateTag('home_feed');
   }
@@ -116,6 +122,7 @@ export const reportDefinition = protectedAction(
   reportFormSchema,
   async ({ definitionId, reason }, { user }) => {
     await db.insert(reports).values({ userId: user.id, definitionId, reason });
+
     return { message: 'Your report has been submitted!' };
   }
 );

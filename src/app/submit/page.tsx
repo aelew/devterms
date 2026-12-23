@@ -16,6 +16,7 @@ export const metadata = getPageMetadata({
 
 export default async function SubmitDefinitionPage() {
   const { user } = await getCurrentSession();
+
   return (
     <div className="mx-auto mt-2 max-w-md">
       <Card>

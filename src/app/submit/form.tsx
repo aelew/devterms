@@ -64,6 +64,7 @@ export function SubmitDefinitionForm({
 
   useEffect(() => {
     const termSlugParam = searchParams.get('term');
+
     if (termSlugParam) {
       form.setValue('term', slugToTerm(termSlugParam));
     }

@@ -89,6 +89,7 @@ const config = {
             const dataUri = svgToDataUri(
               `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="none" stroke="${value}"><path d="M0 .5H31.5V32" /></svg>`
             );
+
             return { backgroundImage: `url("${dataUri}")` };
           }
         },

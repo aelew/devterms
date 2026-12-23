@@ -37,6 +37,7 @@ export function DashboardNavigation({ isModerator }: DashboardNavigationProps) {
       : [])
   ];
   const pathname = usePathname();
+
   return (
     <div className="overflow-x-auto">
       <div className="flex gap-2">

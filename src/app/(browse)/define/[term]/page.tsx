@@ -17,6 +17,7 @@ export async function generateMetadata(props: DefinitionPageProps) {
   const term = slugToTerm(params.term);
 
   const results = await getDefinitions(term);
+
   if (!results.length) {
     return getPageMetadata({ title: `What is ${term}?` });
   }
@@ -44,6 +45,7 @@ export async function generateMetadata(props: DefinitionPageProps) {
 export default async function DefinitionPage(props: DefinitionPageProps) {
   const params = await props.params;
   const term = slugToTerm(params.term);
+
   return (
     <Suspense fallback={<DefinitionCardSkeleton />}>
       <DefineResultCards term={term} />

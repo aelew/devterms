@@ -19,5 +19,6 @@ export default async function PendingDefinitionsPage() {
       createdAt: true
     }
   });
+
   return <DataTable columns={columns} data={data} />;
 }

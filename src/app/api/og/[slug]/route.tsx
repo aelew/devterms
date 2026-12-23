@@ -66,6 +66,7 @@ export async function GET(req: NextRequest, props: OpenGraphDefinitionProps) {
       }
     }
   });
+
   if (!result) {
     return NextResponse.json(
       { success: false, error: 'definition_not_found' },
@@ -74,12 +75,13 @@ export async function GET(req: NextRequest, props: OpenGraphDefinitionProps) {
   }
 
   const assets = join(process.cwd(), 'src/app/api/og/[slug]/assets');
-  const [mediumFontData, semiBoldFontData, logo, background] = await Promise.all([
-    readFile(join(assets, 'geist-medium.otf')),
-    readFile(join(assets, 'geist-semibold.otf')),
-    readFile(join(process.cwd(), 'public/logo.png'), 'base64'),
-    readFile(join(assets, 'background.jpg'), 'base64')
-  ]);
+  const [mediumFontData, semiBoldFontData, logo, background] =
+    await Promise.all([
+      readFile(join(assets, 'geist-medium.otf')),
+      readFile(join(assets, 'geist-semibold.otf')),
+      readFile(join(process.cwd(), 'public/logo.png'), 'base64'),
+      readFile(join(assets, 'background.jpg'), 'base64')
+    ]);
 
   return new ImageResponse(
     (

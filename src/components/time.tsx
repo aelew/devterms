@@ -9,6 +9,7 @@ interface TimeProps {
 
 export function Time({ timestamp, mode = 'long' }: TimeProps) {
   const dateObj = new Date(timestamp);
+
   return (
     <time dateTime={dateObj.toISOString()} className="tabular-nums">
       {dateObj.toLocaleDateString(

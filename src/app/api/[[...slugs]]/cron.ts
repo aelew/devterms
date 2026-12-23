@@ -13,6 +13,7 @@ import { definitions, wotds } from '@/server/db/schema';
 export const cronRoutes = new Hono()
   .use(async (c, next) => {
     const authorizationHeader = c.req.header('Authorization');
+
     if (authorizationHeader !== `Bearer ${env.CRON_SECRET}`) {
       return c.json(
         {
@@ -22,6 +23,7 @@ export const cronRoutes = new Hono()
         401
       );
     }
+
     await next();
   })
   .get('/meilisearch', async (c) => {
@@ -49,6 +51,7 @@ export const cronRoutes = new Hono()
   })
   .get('/wotd', async (c) => {
     const definition = await getRandomDefinition();
+
     if (!definition) {
       return c.json(
         {
@@ -67,13 +70,16 @@ export const cronRoutes = new Hono()
 
     const url = `${env.NEXT_PUBLIC_BASE_URL}/define/${termToSlug(definition.term)}`;
     const posts: Promise<void>[] = [];
+
     const reportFailure = (platform: string) => (error: unknown) => {
       console.error(
         `${platform} post failed`,
         error instanceof Error ? error.name : 'unknown error'
       );
+
       throw error;
     };
+
     if (
       env.TWITTER_CONSUMER_KEY &&
       env.TWITTER_CONSUMER_SECRET &&
@@ -101,6 +107,7 @@ export const cronRoutes = new Hono()
     }
 
     const results = await Promise.allSettled(posts);
+
     if (results.some((result) => result.status === 'rejected')) {
       return c.json({ success: false, error: 'internal_server_error' }, 500);
     }

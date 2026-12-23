@@ -13,6 +13,7 @@ export async function proxy(req: NextRequest) {
     const response = NextResponse.next();
 
     const token = getSessionToken(req.cookies);
+
     if (token) {
       const THIRTY_DAYS_IN_SECONDS = 60 * 60 * 24 * 30;
 

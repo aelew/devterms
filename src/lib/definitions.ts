@@ -7,6 +7,7 @@ import type { DefinitionHit } from '@/types';
 export function getOpenGraphImageUrl(slug: string) {
   const hmac = createHmac('sha256', env.OG_HMAC_SECRET);
   hmac.update(JSON.stringify({ slug: slug }));
+
   return `${env.NEXT_PUBLIC_BASE_URL}/api/og/${encodeURIComponent(slug)}?t=${hmac.digest('hex')}`;
 }
 

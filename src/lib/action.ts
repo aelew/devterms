@@ -21,9 +21,11 @@ export const protectedAction = createSafeActionClient({
   },
   middleware: async () => {
     const data = await getCurrentSession();
+
     if (!data.user) {
       throw new ActionError('Authentication required');
     }
+
     return data;
   }
 });
@@ -34,12 +36,15 @@ export const moderatorAction = createSafeActionClient({
   },
   middleware: async () => {
     const data = await getCurrentSession();
+
     if (!data.user) {
       throw new ActionError('Authentication required');
     }
+
     if (data.user.role !== 'moderator' && data.user.role !== 'owner') {
       throw new ActionError('Insufficient permissions');
     }
+
     return data;
   }
 });

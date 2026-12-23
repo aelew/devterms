@@ -43,9 +43,11 @@ export const getUser = cache(
 
 export async function UserResultCards({ name }: UserResultCardsProps) {
   const user = await getUser(name);
+
   if (!user) {
     notFound();
   }
+
   return (
     <>
       <Card>

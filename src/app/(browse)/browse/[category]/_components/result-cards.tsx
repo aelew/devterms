@@ -41,9 +41,11 @@ export async function CategoryResultCards({
   category
 }: CategoryResultCardsProps) {
   const results = await getCategoryDefinitions(category);
+
   if (!results.length) {
     return <p>No definitions in this category</p>;
   }
+
   return (
     <>
       {results.map((definition) => (

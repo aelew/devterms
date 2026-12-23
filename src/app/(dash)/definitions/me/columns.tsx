@@ -38,6 +38,7 @@ export const columns: ColumnDef<Definition>[] = [
     header: 'Status',
     cell: ({ row }) => {
       const status = row.original.status;
+
       return (
         <Badge
           variant={match(status)

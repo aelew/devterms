@@ -38,6 +38,7 @@ const getHomeFeed = unstable_cache(
       .leftJoin(definitions, eq(definitions.id, wotds.definitionId))
       .leftJoin(users, eq(users.id, definitions.userId));
     const dynamicQuery = query.$dynamic();
+
     return withPagination(dynamicQuery, page - 1);
   },
   ['home_feed'],
@@ -48,6 +49,7 @@ const getTotalPages = unstable_cache(
   async () => {
     const result = await db.select({ rows: count() }).from(wotds);
     const wotdCount = result[0]?.rows ?? 0;
+
     return Math.ceil(wotdCount / PAGE_SIZE);
   },
   ['total_pages'],
@@ -59,6 +61,7 @@ export async function HomeFeed({ page }: HomeFeedProps) {
     getHomeFeed(page),
     getTotalPages()
   ]);
+
   return (
     <>
       {homeFeed.length ? (
@@ -66,6 +69,7 @@ export async function HomeFeed({ page }: HomeFeedProps) {
           if (!wotd.definition) {
             return null;
           }
+
           const definition = {
             ...wotd.definition,
             user: { name: wotd.user?.name ?? null }
@@ -81,6 +85,7 @@ export async function HomeFeed({ page }: HomeFeedProps) {
               />
             );
           }
+
           return (
             <DefinitionCard key={wotd.definition.id} definition={definition} />
           );

@@ -32,6 +32,7 @@ export const getSessionToken = (cookies: {
 export function generateSessionToken() {
   const bytes = new Uint8Array(20);
   crypto.getRandomValues(bytes);
+
   return encodeBase32LowerCaseNoPadding(bytes);
 }
 
@@ -68,6 +69,7 @@ export async function validateSessionToken(
 
   if (Date.now() >= session.expiresAt) {
     await db.delete(sessions).where(eq(sessions.id, session.id));
+
     return { user: null, session: null };
   }
 
@@ -113,10 +115,12 @@ export const getCurrentSession = cache(async () => {
   const cookieStore = await cookies();
 
   const token = getSessionToken(cookieStore);
+
   if (!token) {
     return { user: null, session: null };
   }
 
   const validationResult = await validateSessionToken(token);
+
   return validationResult;
 });

@@ -12,9 +12,11 @@ export const metadata = getPageMetadata({ title: 'My definitions' });
 
 export default async function MyDefinitionsPage() {
   const { user } = await getCurrentSession();
+
   if (!user) {
     notFound();
   }
+
   const data = await db.query.definitions.findMany({
     where: eq(definitions.userId, user.id),
     columns: {
@@ -26,5 +28,6 @@ export default async function MyDefinitionsPage() {
       createdAt: true
     }
   });
+
   return <DataTable columns={columns} data={data} />;
 }

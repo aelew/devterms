@@ -17,6 +17,7 @@ const twitterRoutes = new Hono()
         500
       );
     }
+
     await next();
   })
   .get('/login', async (c) => {
@@ -69,6 +70,7 @@ const twitterRoutes = new Hono()
         accessToken: cookie.dev__twitter_oauth_token,
         accessSecret: cookie.dev__twitter_oauth_token_secret
       });
+
       try {
         const { accessToken, accessSecret } = await twitter.login(
           query.oauth_verifier
@@ -100,6 +102,7 @@ export const devRoutes = new Hono()
         403
       );
     }
+
     await next();
   })
   .route('/twitter', twitterRoutes);

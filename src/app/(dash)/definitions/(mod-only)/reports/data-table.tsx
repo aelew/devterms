@@ -42,6 +42,7 @@ export function DataTable<TData, TValue>({
   const [hiddenRowIndices, setHiddenRowIndices] = useState<number[]>([]);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [rowSelection, setRowSelection] = useState({});
+
   const table = useReactTable({
     data,
     columns,
@@ -56,6 +57,7 @@ export function DataTable<TData, TValue>({
       }
     }
   });
+
   return (
     <div className="space-y-2">
       <DropdownMenu>

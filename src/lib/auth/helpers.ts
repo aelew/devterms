@@ -8,10 +8,12 @@ export const getCurrentSession = cache(async () => {
   const cookieStore = await cookies();
 
   const token = getSessionToken(cookieStore);
+
   if (!token) {
     return { user: null, session: null };
   }
 
   const validationResult = await validateSessionToken(token);
+
   return validationResult;
 });

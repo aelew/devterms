@@ -36,6 +36,7 @@ export async function Header() {
     'use server';
 
     const { user, session } = await getCurrentSession();
+
     if (!user) {
       throw new Error('Authentication required');
     }

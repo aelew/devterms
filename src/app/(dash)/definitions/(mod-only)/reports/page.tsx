@@ -31,5 +31,6 @@ export default async function ReportedDefinitionsPage() {
       }
     }
   });
+
   return <DataTable columns={columns} data={data} />;
 }

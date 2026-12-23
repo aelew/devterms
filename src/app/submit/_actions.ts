@@ -12,6 +12,7 @@ export const submitDefinition = protectedAction(
     await db
       .insert(definitions)
       .values({ userId: user.id, term, definition, example });
+
     return { message: 'Your definition has been submitted for review!' };
   }
 );

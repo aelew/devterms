@@ -65,6 +65,7 @@ export const publicRoutes = new OpenAPIHono()
     }),
     async (c) => {
       const definition = await getRandomDefinition();
+
       if (!definition) {
         return c.json(
           {
@@ -74,6 +75,7 @@ export const publicRoutes = new OpenAPIHono()
           404
         );
       }
+
       return c.json(
         {
           ...definition,
@@ -195,6 +197,7 @@ export const publicRoutes = new OpenAPIHono()
     }),
     async (c) => {
       const query = c.req.valid('query');
+
       if (!query.id && !query.term) {
         return c.json(
           {

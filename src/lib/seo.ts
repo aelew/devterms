@@ -47,6 +47,7 @@ export const baseMetadata = {
 
 export function getPageMetadata(metadata: Metadata): Metadata {
   const metadataTitle = metadata.title as string | null | undefined;
+
   return {
     ...metadata,
     description: metadata.description ?? baseMetadata.description,

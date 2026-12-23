@@ -54,6 +54,7 @@ function SearchInput() {
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
       const input = inputRef.current;
+
       if (!input) {
         return;
       }
@@ -66,6 +67,7 @@ function SearchInput() {
       if (event.key === 'Enter' && input.value.trim() !== '') {
         const hitToSelect =
           selectedHit || hits.find((hit) => hit.term === input.value.trim());
+
         if (hitToSelect) {
           setSelectedHit(hitToSelect);
         } else {
@@ -83,6 +85,7 @@ function SearchInput() {
 
   const handleBlur = useCallback(() => {
     setOpen(false);
+
     if (selectedHit) {
       setInputValue(selectedHit.term);
     }
@@ -112,6 +115,7 @@ function SearchInput() {
   const handleValueChange = useCallback(
     async (value: string) => {
       setInputValue(value);
+
       if (value.trim() === '') {
         setHits([]);
       } else {
@@ -127,6 +131,7 @@ function SearchInput() {
       setInputValue('');
       setOpen(false);
       inputRef.current?.blur();
+
       router.push(`/define/${termToSlug(hit.term)}`);
       plausible('Search');
     },
@@ -157,6 +162,7 @@ function SearchInput() {
             <CommandGroup className="absolute z-10 mt-2 w-full rounded-md border bg-popover p-1 shadow outline-none animate-in fade-in-0">
               {hits.map((hit) => {
                 const isSelected = selectedHit?.id === hit.id;
+
                 return (
                   <CommandItem
                     className="flex w-full items-center gap-2 data-[disabled]:pointer-events-auto data-[disabled]:opacity-100"

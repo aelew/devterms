@@ -9,6 +9,7 @@ import { login } from './_actions';
 
 export function GitHubButton() {
   const plausible = usePlausible<Events>();
+
   return (
     <form action={login}>
       <Button

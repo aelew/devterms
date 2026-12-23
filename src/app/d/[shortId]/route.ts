@@ -21,12 +21,14 @@ export async function GET(
       eq(definitions.status, 'approved')
     )
   });
+
   if (!definition) {
     return NextResponse.json(
       { error: 'Definition not found' },
       { status: 404 }
     );
   }
+
   return NextResponse.redirect(
     new URL(`/define/${termToSlug(definition.term)}#${definition.id}`, req.url),
     { status: 308 }

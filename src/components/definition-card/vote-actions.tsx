@@ -21,6 +21,7 @@ interface VoteActionsProps {
 function subscribe(onChange: () => void) {
   window.addEventListener('storage', onChange);
   window.addEventListener('votesChanged', onChange);
+
   return () => {
     window.removeEventListener('storage', onChange);
     window.removeEventListener('votesChanged', onChange);
@@ -39,6 +40,7 @@ function useVote(key: 'upvotes' | 'downvotes', id: string) {
     const ids = new Set(read());
     if (active) ids.add(id);
     else ids.delete(id);
+
     localStorage.setItem(key, JSON.stringify([...ids]));
     window.dispatchEvent(new Event('votesChanged'));
   }
@@ -73,26 +75,33 @@ export function VoteActions({
             updateDownvoteCount
           ] as const);
     const action = active ? 'increment' : 'decrement';
+
     save(active);
     optimistic(action);
+
     try {
       const error = await update(definitionId, action);
       if (!error) return true;
+
       toast.error(error.message);
     } catch {
       toast.error('Could not save your vote.');
     }
+
     save(!active);
+
     return false;
   }
 
   async function toggleUpvote() {
     if (isDownvoted && !(await changeVote('down', false))) return;
+
     await changeVote('up', !isUpvoted);
   }
 
   async function toggleDownvote() {
     if (isUpvoted && !(await changeVote('up', false))) return;
+
     await changeVote('down', !isDownvoted);
   }
 

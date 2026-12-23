@@ -42,6 +42,7 @@ async function main() {
         upvotes: 1,
         ...definition
       });
+
       console.log(
         `Seed progress: ${i + 1}/${seedDefinitions.length} | ${definition.term}`
       );

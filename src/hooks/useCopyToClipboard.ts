@@ -9,6 +9,7 @@ export const useCopyToClipboard = (timeoutDuration = 500) => {
     async (text: string) => {
       try {
         await navigator.clipboard.writeText(text);
+
         setStatus('copied');
         setTimeout(() => setStatus('idle'), timeoutDuration);
       } catch (err) {

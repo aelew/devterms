@@ -36,9 +36,11 @@ export const getDefinitions = cache((term: string) =>
 
 export async function DefineResultCards({ term }: DefineResultCardsProps) {
   const results = await getDefinitions(term);
+
   if (!results.length) {
     notFound();
   }
+
   return (
     <>
       {results.map((definition) => (

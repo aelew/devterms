@@ -12,6 +12,7 @@ interface BrowseCategoryPageProps {
 
 export async function generateMetadata(props: BrowseCategoryPageProps) {
   const params = await props.params;
+
   return getPageMetadata({
     title: `Browse ${decodeURIComponent(params.category).toUpperCase()} definitions`
   });
@@ -23,6 +24,7 @@ export default async function BrowseCategoryPage(
   const params = await props.params;
 
   const category = decodeURIComponent(params.category);
+
   if (!CATEGORIES.includes(category)) {
     notFound();
   }

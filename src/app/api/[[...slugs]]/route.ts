@@ -15,6 +15,7 @@ app.notFound((c) => c.json({ success: false, error: 'not_found' }, 404));
 
 app.onError((err, c) => {
   console.error(err);
+
   return c.json(
     {
       success: false,
