@@ -1,19 +1,14 @@
-import AtpAgent, { CredentialSession, RichText } from '@atproto/api';
 import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import MeiliSearch from 'meilisearch';
 import { revalidatePath, revalidateTag } from 'next/cache';
-import { TwitterApi } from 'twitter-api-v2';
 
 import { env } from '@/env';
 import { getOpenGraphImageUrl, getRandomDefinition } from '@/lib/definitions';
-import { decodedTermSlug, termToSlug, truncateString } from '@/lib/utils';
+import { postToBluesky, postToX } from '@/lib/social';
+import { decodedTermSlug, termToSlug } from '@/lib/utils';
 import { db } from '@/server/db';
 import { definitions, wotds } from '@/server/db/schema';
-
-const DEFINITION_PLACEHOLDER = '%DEFINITION_PLACEHOLDER%';
-const X_CHARACTER_LIMIT = 280;
-const BSKY_CHARACTER_LIMIT = 300;
 
 export const cronRoutes = new Hono()
   .use(async (c, next) => {
@@ -70,114 +65,44 @@ export const cronRoutes = new Hono()
     revalidateTag('home_feed', { expire: 0 });
     revalidatePath('/');
 
-    // Post on X (Twitter)
+    const url = `${env.NEXT_PUBLIC_BASE_URL}/define/${termToSlug(definition.term)}`;
+    const posts: Promise<void>[] = [];
+    const reportFailure = (platform: string) => (error: unknown) => {
+      console.error(
+        `${platform} post failed`,
+        error instanceof Error ? error.name : 'unknown error'
+      );
+      throw error;
+    };
     if (
       env.TWITTER_CONSUMER_KEY &&
       env.TWITTER_CONSUMER_SECRET &&
       env.TWITTER_ACCESS_TOKEN &&
       env.TWITTER_ACCESS_TOKEN_SECRET
     ) {
-      const twitter = new TwitterApi({
-        appKey: env.TWITTER_CONSUMER_KEY,
-        appSecret: env.TWITTER_CONSUMER_SECRET,
-        accessToken: env.TWITTER_ACCESS_TOKEN,
-        accessSecret: env.TWITTER_ACCESS_TOKEN_SECRET
-      });
-
-      const statusTemplate =
-        `💡 Today's word of the day is ${definition.term}!\n\n` +
-        `${DEFINITION_PLACEHOLDER}\n\n` +
-        `${env.NEXT_PUBLIC_BASE_URL}/define/${termToSlug(definition.term)}\n\n` +
-        '#buildinpublic #developers';
-
-      const truncatedDefinition = truncateString(
-        definition.definition,
-        X_CHARACTER_LIMIT -
-          statusTemplate.length -
-          DEFINITION_PLACEHOLDER.length
+      posts.push(
+        postToX(definition, url, {
+          appKey: env.TWITTER_CONSUMER_KEY,
+          appSecret: env.TWITTER_CONSUMER_SECRET,
+          accessToken: env.TWITTER_ACCESS_TOKEN,
+          accessSecret: env.TWITTER_ACCESS_TOKEN_SECRET
+        }).catch(reportFailure('X'))
       );
-
-      const status = statusTemplate.replace(
-        DEFINITION_PLACEHOLDER,
-        truncatedDefinition
-      );
-
-      try {
-        await twitter.v2.tweet(status);
-      } catch (err) {
-        console.error('Twitter error:', err);
-
-        return c.json(
-          {
-            success: false,
-            error: 'internal_server_error'
-          },
-          500
-        );
-      }
     }
 
-    // Post on Bluesky
     if (env.BLUESKY_USERNAME && env.BLUESKY_PASSWORD) {
-      const messageTemplate =
-        `💡 Today's word of the day is ${definition.term}!\n\n` +
-        `${DEFINITION_PLACEHOLDER}\n\n` +
-        '#coding #developers #buildinpublic';
-
-      const truncatedDefinition = truncateString(
-        definition.definition,
-        BSKY_CHARACTER_LIMIT -
-          messageTemplate.length -
-          DEFINITION_PLACEHOLDER.length
-      );
-
-      const message = messageTemplate.replace(
-        DEFINITION_PLACEHOLDER,
-        truncatedDefinition
-      );
-
-      const session = new CredentialSession(new URL('https://bsky.social'));
-      const agent = new AtpAgent(session);
-
-      const rt = new RichText({ text: message });
-      await rt.detectFacets(agent);
-
-      try {
-        await agent.login({
+      const imageUrl = getOpenGraphImageUrl(decodedTermSlug(definition.term));
+      posts.push(
+        postToBluesky(definition, url, imageUrl, {
           identifier: env.BLUESKY_USERNAME,
           password: env.BLUESKY_PASSWORD
-        });
+        }).catch(reportFailure('Bluesky'))
+      );
+    }
 
-        const ogUrl = getOpenGraphImageUrl(decodedTermSlug(definition.term));
-        const ogResponse = await fetch(ogUrl);
-        const ogBlob = await ogResponse.blob();
-
-        const { data } = await agent.uploadBlob(ogBlob);
-
-        await agent.post({
-          text: rt.text,
-          facets: rt.facets,
-          embed: {
-            $type: 'app.bsky.embed.external',
-            external: {
-              uri: `${env.NEXT_PUBLIC_BASE_URL}/define/${termToSlug(definition.term)}`,
-              title: `What is ${definition.term}?`,
-              description: definition.definition,
-              thumb: data.blob
-            }
-          }
-        });
-      } catch (err) {
-        console.error('Bluesky error:', err);
-
-        return c.json(
-          {
-            success: false,
-            error: 'internal_server_error'
-          },
-          500
-        );
-      }
+    const results = await Promise.allSettled(posts);
+    if (results.some((result) => result.status === 'rejected')) {
+      return c.json({ success: false, error: 'internal_server_error' }, 500);
     }
 
     return c.json({ success: true });
