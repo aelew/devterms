@@ -19,7 +19,7 @@ Check out DevTerms in action at https://devterms.com!
 
 ## Development
 
-Use Node.js 24 or later and the pnpm version in `package.json`. Run `pnpm lint` and `pnpm typecheck` before `pnpm build`.
+Use Node.js 24 or later and the Bun version in `package.json`. Run `bun run lint` and `bun run typecheck` before `bun run build`.
 
 Clone the project
 
@@ -36,7 +36,7 @@ cd devterms
 Install dependencies
 
 ```bash
-pnpm i
+bun install
 ```
 
 Set environment variables
@@ -48,7 +48,7 @@ To run this project, you need to set the required environment variables. Copy `.
 Start the local development server on http://localhost:3000
 
 ```bash
-pnpm dev
+bun run dev
 ```
 
 ## License
