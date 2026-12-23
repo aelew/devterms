@@ -3,7 +3,7 @@
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 import { and, eq, gte, sql } from 'drizzle-orm';
-import { revalidateTag } from 'next/cache';
+import { updateTag } from 'next/cache';
 import { headers } from 'next/headers';
 
 import { protectedAction } from '@/lib/action';
@@ -65,7 +65,7 @@ export async function updateUpvoteCount(
     return { message: 'Term not found' };
   }
 
-  revalidateTag(`definitions:${termToSlug(termResult.term)}`);
+  updateTag(`definitions:${termToSlug(termResult.term)}`);
 
   // revalidate the home feed if the definition is a WOTD
   const wotdEntry = await db.query.wotds.findFirst({
@@ -73,7 +73,7 @@ export async function updateUpvoteCount(
     columns: { id: true }
   });
   if (wotdEntry) {
-    revalidateTag('home_feed');
+    updateTag('home_feed');
   }
 }
 
@@ -99,7 +99,7 @@ export async function updateDownvoteCount(
     return { message: 'Term not found' };
   }
 
-  revalidateTag(`definitions:${termToSlug(termResult.term)}`);
+  updateTag(`definitions:${termToSlug(termResult.term)}`);
 
   // revalidate the home feed if the definition is a WOTD
   const wotdEntry = await db.query.wotds.findFirst({
@@ -107,7 +107,7 @@ export async function updateDownvoteCount(
     columns: { id: true }
   });
   if (wotdEntry) {
-    revalidateTag('home_feed');
+    updateTag('home_feed');
   }
 }
 

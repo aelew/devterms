@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss';
+import type { PluginAPI } from 'tailwindcss/types/config';
 
 const svgToDataUri = require('mini-svg-data-uri');
 
@@ -81,7 +82,7 @@ const config = {
   },
   plugins: [
     require('tailwindcss-animate'),
-    function ({ matchUtilities, theme }: unknown) {
+    function ({ matchUtilities, theme }: PluginAPI) {
       matchUtilities(
         {
           'bg-grid': (value: string) => {

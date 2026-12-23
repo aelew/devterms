@@ -66,8 +66,8 @@ export const cronRoutes = new Hono()
 
     await db.insert(wotds).values({ definitionId: definition.id });
 
-    revalidateTag(`definitions:${termToSlug(definition.term)}`);
-    revalidateTag('home_feed');
+    revalidateTag(`definitions:${termToSlug(definition.term)}`, { expire: 0 });
+    revalidateTag('home_feed', { expire: 0 });
     revalidatePath('/');
 
     // Post on X (Twitter)

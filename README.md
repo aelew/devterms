@@ -19,6 +19,8 @@ Check out DevTerms in action at https://devterms.com!
 
 ## Development
 
+Use Node.js 24 or later and the pnpm version in `package.json`. Run `pnpm lint` and `pnpm typecheck` before `pnpm build`.
+
 Clone the project
 
 ```bash

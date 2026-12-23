@@ -4,8 +4,7 @@ import type { NextRequest } from 'next/server';
 import { env } from './env';
 import { getSessionToken, SESSION_COOKIE_NAME } from './lib/auth';
 
-// see https://lucia-auth.com/sessions/cookies/nextjs
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   if (req.nextUrl.pathname.startsWith('/api/og/')) {
     return NextResponse.next();
   }
