@@ -13,6 +13,7 @@ import {
   PaginationNext,
   PaginationPrevious
 } from '@/components/ui/pagination';
+import { homeFeedTag } from '@/server/cache-tags';
 import { db } from '@/server/db';
 import { definitions, users, wotds } from '@/server/db/schema';
 
@@ -42,7 +43,7 @@ const getHomeFeed = unstable_cache(
     return withPagination(dynamicQuery, page - 1);
   },
   ['home_feed'],
-  { tags: ['home_feed'], revalidate: 1800 }
+  { tags: [homeFeedTag], revalidate: 1800 }
 );
 
 const getTotalPages = unstable_cache(

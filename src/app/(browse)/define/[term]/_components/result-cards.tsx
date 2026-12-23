@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import { DefinitionCard } from '@/components/definition-card';
-import { termToSlug } from '@/lib/utils';
+import { definitionsTag } from '@/server/cache-tags';
 import { db } from '@/server/db';
 import { definitions } from '@/server/db/schema';
 
@@ -30,7 +30,7 @@ export const getDefinitions = cache((term: string) =>
         }
       }),
     ['definitions'],
-    { tags: [`definitions:${termToSlug(term)}`], revalidate: 1800 }
+    { tags: [definitionsTag(term)], revalidate: 1800 }
   )(term)
 );
 

@@ -2,23 +2,16 @@
 
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
-import { and, eq, gte, sql } from 'drizzle-orm';
 import { updateTag } from 'next/cache';
 import { headers } from 'next/headers';
 
 import { protectedAction } from '@/lib/action';
-import { termToSlug } from '@/lib/utils';
+import type { Direction, Vote } from '@/lib/votes';
+import { definitionsTag, homeFeedTag } from '@/server/cache-tags';
 import { db } from '@/server/db';
-import { definitions, reports, wotds } from '@/server/db/schema';
+import { reports } from '@/server/db/schema';
+import { recordVote } from '@/server/votes';
 import { reportFormSchema } from './schema';
-
-export type VoteAction = 'increment' | 'decrement';
-
-const getTermFromId = (id: string) =>
-  db.query.definitions.findFirst({
-    where: eq(definitions.id, id),
-    columns: { term: true }
-  });
 
 const getClientIP = async () => {
   const headersList = await headers();
@@ -44,77 +37,30 @@ const ratelimit = new Ratelimit({
   limiter: Ratelimit.slidingWindow(10, '10s')
 });
 
-export async function updateUpvoteCount(
+export async function vote(
   definitionId: string,
-  action: VoteAction
+  previous: Vote,
+  direction: Direction
 ) {
   const error = await enforceRateLimit();
+
   if (error) return error;
 
-  const n = action === 'increment' ? 1 : -1;
-  await db
-    .update(definitions)
-    .set({ upvotes: sql`${definitions.upvotes} + ${n}` })
-    .where(
-      and(
-        eq(definitions.id, definitionId),
-        gte(definitions.upvotes, n === -1 ? 1 : 0)
-      )
-    );
-
-  const termResult = await getTermFromId(definitionId);
-
-  if (!termResult) {
-    return { message: 'Term not found' };
+  if (
+    typeof definitionId !== 'string' ||
+    (previous !== null && previous !== 'up' && previous !== 'down') ||
+    (direction !== 'up' && direction !== 'down')
+  ) {
+    return { message: 'Invalid vote' };
   }
 
-  updateTag(`definitions:${termToSlug(termResult.term)}`);
+  const result = await recordVote(db, definitionId, previous, direction);
 
-  // revalidate the home feed if the definition is a WOTD
-  const wotdEntry = await db.query.wotds.findFirst({
-    where: eq(wotds.definitionId, definitionId),
-    columns: { id: true }
-  });
+  if (!result) return { message: 'Term not found' };
 
-  if (wotdEntry) {
-    updateTag('home_feed');
-  }
-}
+  updateTag(definitionsTag(result.term));
 
-export async function updateDownvoteCount(
-  definitionId: string,
-  action: VoteAction
-) {
-  const error = await enforceRateLimit();
-  if (error) return error;
-
-  const n = action === 'increment' ? 1 : -1;
-  await db
-    .update(definitions)
-    .set({ downvotes: sql`${definitions.downvotes} + ${n}` })
-    .where(
-      and(
-        eq(definitions.id, definitionId),
-        gte(definitions.downvotes, n === -1 ? 1 : 0)
-      )
-    );
-  const termResult = await getTermFromId(definitionId);
-
-  if (!termResult) {
-    return { message: 'Term not found' };
-  }
-
-  updateTag(`definitions:${termToSlug(termResult.term)}`);
-
-  // revalidate the home feed if the definition is a WOTD
-  const wotdEntry = await db.query.wotds.findFirst({
-    where: eq(wotds.definitionId, definitionId),
-    columns: { id: true }
-  });
-
-  if (wotdEntry) {
-    updateTag('home_feed');
-  }
+  if (result.inHomeFeed) updateTag(homeFeedTag);
 }
 
 // TODO: Implement CF Turnstile captcha

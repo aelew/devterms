@@ -1,16 +1,13 @@
 'use client';
 
 import NumberFlow from '@number-flow/react';
-import pDebounce from 'p-debounce';
-import { useOptimistic, useSyncExternalStore } from 'react';
+import { useOptimistic, useSyncExternalStore, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { toggleVote, type Direction } from '@/lib/votes';
 import { Button } from '../ui/button';
-import {
-  updateDownvoteCount,
-  updateUpvoteCount,
-  type VoteAction
-} from './_actions';
+import { vote } from './_actions';
+import { readVote, saveVote, subscribe } from './vote-storage';
 
 interface VoteActionsProps {
   definitionId: string;
@@ -18,114 +15,91 @@ interface VoteActionsProps {
   downvotes: number;
 }
 
-function subscribe(onChange: () => void) {
-  window.addEventListener('storage', onChange);
-  window.addEventListener('votesChanged', onChange);
-
-  return () => {
-    window.removeEventListener('storage', onChange);
-    window.removeEventListener('votesChanged', onChange);
-  };
-}
-
-function useVote(key: 'upvotes' | 'downvotes', id: string) {
-  const read = () => JSON.parse(localStorage.getItem(key) ?? '[]') as string[];
-  const voted = useSyncExternalStore(
-    subscribe,
-    () => read().includes(id),
-    () => false
-  );
-
-  function save(active: boolean) {
-    const ids = new Set(read());
-    if (active) ids.add(id);
-    else ids.delete(id);
-
-    localStorage.setItem(key, JSON.stringify([...ids]));
-    window.dispatchEvent(new Event('votesChanged'));
-  }
-
-  return [voted, save] as const;
-}
-
 export function VoteActions({
   definitionId,
   upvotes,
   downvotes
 }: VoteActionsProps) {
-  const [optimisticUpvotes, updateOptimisticUpvotes] = useOptimistic(
+  const previous = useSyncExternalStore(
+    subscribe,
+    () => readVote(definitionId),
+    () => null
+  );
+
+  const [pending, startTransition] = useTransition();
+  const [display, setDisplay] = useOptimistic({
+    selected: previous,
     upvotes,
-    (count, action: VoteAction) => count + (action === 'increment' ? 1 : -1)
-  );
-  const [optimisticDownvotes, updateOptimisticDownvotes] = useOptimistic(
-    downvotes,
-    (count, action: VoteAction) => count + (action === 'increment' ? 1 : -1)
-  );
+    downvotes
+  });
 
-  const [isUpvoted, setUpvoted] = useVote('upvotes', definitionId);
-  const [isDownvoted, setDownvoted] = useVote('downvotes', definitionId);
+  function toggle(direction: Direction) {
+    const change = toggleVote(previous, direction);
 
-  async function changeVote(direction: 'up' | 'down', active: boolean) {
-    const [save, optimistic, update] =
-      direction === 'up'
-        ? ([setUpvoted, updateOptimisticUpvotes, updateUpvoteCount] as const)
-        : ([
-            setDownvoted,
-            updateOptimisticDownvotes,
-            updateDownvoteCount
-          ] as const);
-    const action = active ? 'increment' : 'decrement';
+    startTransition(async () => {
+      setDisplay({
+        selected: change.next,
+        upvotes: Math.max(0, upvotes + change.upvotes),
+        downvotes: Math.max(0, downvotes + change.downvotes)
+      });
 
-    save(active);
-    optimistic(action);
+      try {
+        const error = await vote(definitionId, previous, direction);
 
-    try {
-      const error = await update(definitionId, action);
-      if (!error) return true;
+        if (error) {
+          toast.error(error.message);
 
-      toast.error(error.message);
-    } catch {
-      toast.error('Could not save your vote.');
-    }
+          return;
+        }
+      } catch {
+        toast.error('Could not save your vote.');
 
-    save(!active);
+        return;
+      }
 
-    return false;
-  }
-
-  async function toggleUpvote() {
-    if (isDownvoted && !(await changeVote('down', false))) return;
-
-    await changeVote('up', !isUpvoted);
-  }
-
-  async function toggleDownvote() {
-    if (isUpvoted && !(await changeVote('up', false))) return;
-
-    await changeVote('down', !isDownvoted);
+      try {
+        saveVote(definitionId, change.next);
+      } catch {
+        toast.error('Vote counted, but this browser could not remember it.');
+      }
+    });
   }
 
   return (
-    <form>
+    <div>
       <Button
         variant="outline"
         aria-label="Upvote definition"
         className="gap-2 rounded-full rounded-r-none border-r-0"
-        formAction={pDebounce(toggleUpvote, 100)}
+        type="button"
+        disabled={pending}
+        aria-pressed={display.selected === 'up'}
+        onClick={() => toggle('up')}
       >
-        {isUpvoted ? <SolidThumbsUpIcon /> : <RegularThumbsUpIcon />}
-        <NumberFlow value={optimisticUpvotes} className="mt-0.5" />
+        {display.selected === 'up' ? (
+          <SolidThumbsUpIcon />
+        ) : (
+          <RegularThumbsUpIcon />
+        )}
+        <NumberFlow value={display.upvotes} className="mt-0.5" />
       </Button>
       <Button
         variant="outline"
         aria-label="Downvote definition"
         className="gap-2 rounded-full rounded-l-none"
-        formAction={pDebounce(toggleDownvote, 100)}
+        type="button"
+        disabled={pending}
+        aria-pressed={display.selected === 'down'}
+        onClick={() => toggle('down')}
       >
-        {isDownvoted ? <SolidThumbsDownIcon /> : <RegularThumbsDownIcon />}
-        <NumberFlow value={optimisticDownvotes} className="mt-0.5" />
+        {display.selected === 'down' ? (
+          <SolidThumbsDownIcon />
+        ) : (
+          <RegularThumbsDownIcon />
+        )}
+        <NumberFlow value={display.downvotes} className="mt-0.5" />
       </Button>
-    </form>
+    </div>
   );
 }
 

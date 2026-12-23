@@ -7,6 +7,7 @@ import { env } from '@/env';
 import { getOpenGraphImageUrl, getRandomDefinition } from '@/lib/definitions';
 import { postToBluesky, postToX } from '@/lib/social';
 import { decodedTermSlug, termToSlug } from '@/lib/utils';
+import { definitionsTag, homeFeedTag } from '@/server/cache-tags';
 import { db } from '@/server/db';
 import { definitions, wotds } from '@/server/db/schema';
 
@@ -64,8 +65,8 @@ export const cronRoutes = new Hono()
 
     await db.insert(wotds).values({ definitionId: definition.id });
 
-    revalidateTag(`definitions:${termToSlug(definition.term)}`, { expire: 0 });
-    revalidateTag('home_feed', { expire: 0 });
+    revalidateTag(definitionsTag(definition.term), { expire: 0 });
+    revalidateTag(homeFeedTag, { expire: 0 });
     revalidatePath('/');
 
     const url = `${env.NEXT_PUBLIC_BASE_URL}/define/${termToSlug(definition.term)}`;
