@@ -20,14 +20,16 @@ export function getActionErrorMessage(
   return GENERIC_ERROR;
 }
 
+export function decodedTermSlug(term: string) {
+  return term.replaceAll('-', '--').replaceAll(' ', '-').toLowerCase();
+}
+
 export function termToSlug(term: string) {
-  return encodeURIComponent(
-    term.replaceAll('-', '--').replaceAll(' ', '-').toLowerCase()
-  );
+  return encodeURIComponent(decodedTermSlug(term));
 }
 
 export function slugToTerm(slug: string) {
-  return decodeURIComponent(slug).replaceAll('-', ' ').replaceAll('  ', '-');
+  return slug.replaceAll('-', ' ').replaceAll('  ', '-');
 }
 
 export function truncateString(text: string, maxLength: number) {

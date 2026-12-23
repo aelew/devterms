@@ -7,7 +7,7 @@ import { TwitterApi } from 'twitter-api-v2';
 
 import { env } from '@/env';
 import { getOpenGraphImageUrl, getRandomDefinition } from '@/lib/definitions';
-import { termToSlug, truncateString } from '@/lib/utils';
+import { decodedTermSlug, termToSlug, truncateString } from '@/lib/utils';
 import { db } from '@/server/db';
 import { definitions, wotds } from '@/server/db/schema';
 
@@ -148,7 +148,7 @@ export const cronRoutes = new Hono()
           password: env.BLUESKY_PASSWORD
         });
 
-        const ogUrl = getOpenGraphImageUrl(termToSlug(definition.term));
+        const ogUrl = getOpenGraphImageUrl(decodedTermSlug(definition.term));
         const ogResponse = await fetch(ogUrl);
         const ogBlob = await ogResponse.blob();
 
