@@ -43,7 +43,7 @@ function useVote(key: 'upvotes' | 'downvotes', id: string) {
     window.dispatchEvent(new Event('votesChanged'));
   }
 
-  return [voted, () => save(true), () => save(false)] as const;
+  return [voted, save] as const;
 }
 
 export function VoteActions({
@@ -60,52 +60,40 @@ export function VoteActions({
     (count, action: VoteAction) => count + (action === 'increment' ? 1 : -1)
   );
 
-  const [isUpvoted, addUpvote, removeUpvote] = useVote('upvotes', definitionId);
-  const [isDownvoted, addDownvote, removeDownvote] = useVote(
-    'downvotes',
-    definitionId
-  );
+  const [isUpvoted, setUpvoted] = useVote('upvotes', definitionId);
+  const [isDownvoted, setDownvoted] = useVote('downvotes', definitionId);
+
+  async function changeVote(direction: 'up' | 'down', active: boolean) {
+    const [save, optimistic, update] =
+      direction === 'up'
+        ? ([setUpvoted, updateOptimisticUpvotes, updateUpvoteCount] as const)
+        : ([
+            setDownvoted,
+            updateOptimisticDownvotes,
+            updateDownvoteCount
+          ] as const);
+    const action = active ? 'increment' : 'decrement';
+    save(active);
+    optimistic(action);
+    try {
+      const error = await update(definitionId, action);
+      if (!error) return true;
+      toast.error(error.message);
+    } catch {
+      toast.error('Could not save your vote.');
+    }
+    save(!active);
+    return false;
+  }
 
   async function toggleUpvote() {
-    // remove downvote if it exists
-    if (isDownvoted) toggleDownvote();
-
-    // update local storage and state
-    isUpvoted ? removeUpvote() : addUpvote();
-
-    const action = isUpvoted ? 'decrement' : 'increment';
-
-    // optimistically update the upvote count
-    updateOptimisticUpvotes(action);
-
-    // update the upvote count on the server
-    const error = await updateUpvoteCount(definitionId, action);
-    if (error) {
-      toast.error(error.message);
-      // revert local storage update
-      isUpvoted ? addUpvote() : removeUpvote();
-    }
+    if (isDownvoted && !(await changeVote('down', false))) return;
+    await changeVote('up', !isUpvoted);
   }
 
   async function toggleDownvote() {
-    // remove upvote if it exists
-    if (isUpvoted) toggleUpvote();
-
-    // update local storage and state
-    isDownvoted ? removeDownvote() : addDownvote();
-
-    const action = isDownvoted ? 'decrement' : 'increment';
-
-    // optimistically update the downvote count
-    updateOptimisticDownvotes(action);
-
-    // update the downvote count on the server
-    const error = await updateDownvoteCount(definitionId, action);
-    if (error) {
-      toast.error(error.message);
-      // revert local storage update
-      isUpvoted ? addDownvote() : removeDownvote();
-    }
+    if (isUpvoted && !(await changeVote('up', false))) return;
+    await changeVote('down', !isDownvoted);
   }
 
   return (

@@ -30,7 +30,7 @@ const getClientIP = async () => {
 };
 
 const enforceRateLimit = async () => {
-  const ip = getClientIP();
+  const ip = await getClientIP();
   const { success } = await ratelimit.limit(`${ip}:votes`);
   if (!success) {
     return { message: 'Whoa! Slow down a little, will ya?' };
